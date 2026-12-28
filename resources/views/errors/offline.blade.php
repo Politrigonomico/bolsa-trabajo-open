@@ -4,11 +4,10 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>Sistema Fuera de Servicio - Bolsa de Trabajo</title>
-    <script src="https://cdn.tailwindcss.com"></script>
-    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;800&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="{{ asset('ui.css') }}">
     <style>
         body {
-            font-family: 'Outfit', sans-serif;
+            font-family: system-ui, sans-serif;
         }
         .bg-pattern {
             background-color: #f8fafc;
@@ -39,7 +38,7 @@
         {{-- Mensaje Informativo --}}
         <div class="bg-slate-50 border border-slate-100 rounded-xl p-6 mb-6 text-left">
             <p class="text-gray-700 text-sm leading-relaxed mb-4">
-                Para resguardar la integridad y seguridad de la base de datos de la <strong>Oficina de Empleo de la Comuna de Fighiera</strong>, el sistema se encuentra inactivo fuera del horario laboral.
+                Para resguardar la integridad y seguridad de la base de datos de la <strong>Oficina de Empleo de {{ config('municipio.institucion') }}</strong>, el sistema se encuentra inactivo fuera del horario laboral.
             </p>
             
             <div class="border-t border-slate-200 pt-4">
@@ -63,7 +62,7 @@
 
         <div class="mt-8 border-t border-gray-100 pt-6">
             
-            <p class="text-[11px] text-gray-400 mt-2">&copy; {{ date('Y') }} Oficina De Empleo — Comuna de Fighiera</p>
+            <p class="text-[11px] text-gray-400 mt-2">&copy; {{ date('Y') }} Oficina De Empleo — {{ config('municipio.institucion') }}</p>
         </div>
 
     </div>

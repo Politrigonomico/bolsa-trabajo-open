@@ -2,10 +2,10 @@
 
 namespace App\Http\Middleware;
 
-use Carbon\Carbon;
 use Closure;
 use Illuminate\Http\Request;
 use Symfony\Component\HttpFoundation\Response;
+use Carbon\Carbon;
 
 class CheckWorkingHours
 {
@@ -17,7 +17,7 @@ class CheckWorkingHours
         }
 
         // 2. Permitir la ruta de fuera de servicio para evitar bucles de redirección
-        if ($request->routeIs('offline')) {
+        if ($request->routeIs('offline','portal.*')) {
             return $next($request);
         }
 
@@ -30,8 +30,8 @@ class CheckWorkingHours
         // Rango permitido de 06:00 am a 14:00 pm
         $horaInicio = Carbon::createFromTime(6, 0, 0, 'America/Argentina/Buenos_Aires');
         $horaFin = Carbon::createFromTime(14, 0, 0, 'America/Argentina/Buenos_Aires');
-
-        $fueraDeHorario = ! $now->between($horaInicio, $horaFin);
+        
+        $fueraDeHorario = !$now->between($horaInicio, $horaFin);
 
         if ($esFinDeSemana || $fueraDeHorario) {
             if ($request->expectsJson() || $request->ajax()) {

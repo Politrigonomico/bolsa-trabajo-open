@@ -24,7 +24,7 @@
         <div class="logo-container">
             {{-- Intentar cargar logo si existe --}}
             @php
-                $logoPath = public_path('images/LogoComuna.png');
+                $logoPath = storage_path('app/private/marca/logo.png');
                 $logoData = null;
                 if(file_exists($logoPath)) {
                     $logoData = base64_encode(file_get_contents($logoPath));
@@ -35,7 +35,7 @@
             @endif
         </div>
         <h1 class="title">Registro de Actividad</h1>
-        <div class="subtitle">Oficina de Empleo - Comuna de Fighiera</div>
+        <div class="subtitle">Oficina de Empleo - {{ config('municipio.institucion') }}</div>
     </div>
 
     <div class="info-box">

@@ -239,7 +239,7 @@
     </table>
 
     <div class="footer">
-        Sistema de Gestión de Postulantes — Oficina De Empleo Fighiera &bull; {{ date('d/m/Y') }}
+        Sistema de Gestión de Postulantes — Oficina De Empleo {{ config('municipio.institucion') }} &bull; {{ date('d/m/Y') }}
     </div>
 
 </body>

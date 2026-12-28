@@ -13,8 +13,8 @@ class ExampleTest extends TestCase
     public function test_the_application_returns_a_successful_response(): void
     {
         config(['security.bypass_working_hours' => true]);
-        $response = $this->get('/');
+        $response = $this->get(route('portal.home'));
 
-        $response->assertRedirect('/login');
+        $response->assertOk()->assertSee('Sos empresa');
     }
 }

@@ -102,6 +102,7 @@ class EmpresaController extends Controller
             'email' => 'nullable|email|max:255',
         ], $messages);
 
+        $empresa->correo_verificado=null;
         $empresa->update([
             'razon_social' => $validated['razon_social'],
             'cuit' => $validated['cuit'],
@@ -135,7 +136,7 @@ class EmpresaController extends Controller
         } catch (\Exception $e) {
             return redirect()
                 ->route('buscar_empresa')
-                ->with('error', 'Error al eliminar la empresa: ' . $e->getMessage());
+                ->with('error', 'No se pudo eliminar. Revisá si la empresa tiene vacantes asociadas.');
         }
     }
 }

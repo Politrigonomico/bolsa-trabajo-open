@@ -9,15 +9,24 @@ use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Foundation\Bus\Dispatchable;
 use Illuminate\Queue\InteractsWithQueue;
 use Illuminate\Queue\SerializesModels;
-use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Storage;
-use Illuminate\Support\Str;
+use Illuminate\Support\Facades\Log;
 
 class GenerarCvPdf implements ShouldQueue
 {
     use Dispatchable, InteractsWithQueue, Queueable, SerializesModels;
 
+    private const PREFIX = 'cv_color_';
     public $postulante;
+
+    public static function ensureCurrent(Postulante $profile): void
+    {
+        if (!str_starts_with($profile->cv_pdf ?? '', self::PREFIX)
+            || !Storage::disk('private')->exists('cvs/'.$profile->cv_pdf)) {
+            self::dispatchSync($profile);
+            $profile->refresh();
+        }
+    }
 
     // Recibimos al postulante cuando despachamos el trabajo
     public function __construct(Postulante $postulante)
@@ -30,17 +39,17 @@ class GenerarCvPdf implements ShouldQueue
         try {
             // Cargar las relaciones necesarias para el CV
             $this->postulante->load(['rubro', 'rubros', 'carnets']);
-
+            
             $pdf = Pdf::loadView('pdf.cv', ['postulante' => $this->postulante]);
             $pdf->setPaper('A4', 'portrait');
-
-            $filename = 'cv_'.$this->postulante->id.'_'.Str::uuid().'.pdf';
-
+            
+            $filename = self::PREFIX . $this->postulante->id . '_' . \Illuminate\Support\Str::uuid() . '.pdf';
+            
             $previous = $this->postulante->cv_pdf;
-
+            
             // Guardar el PDF
-            Storage::disk('private')->put("cvs/{$filename}", $pdf->output());
-
+            if (!Storage::disk('private')->put("cvs/{$filename}", $pdf->output())) throw new \RuntimeException("No se pudo guardar el CV");
+            
             // Actualizar el registro con el nombre del archivo
             $this->postulante->cv_pdf = $filename;
             $this->postulante->save();

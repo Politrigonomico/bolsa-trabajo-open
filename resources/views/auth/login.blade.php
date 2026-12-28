@@ -1,43 +1,16 @@
-<!DOCTYPE html>
-<html lang="es">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Login - Bolsa de Trabajo Fighiera</title>
-    <script src="https://cdn.tailwindcss.com"></script>
-</head>
-<body class="bg-gray-200 flex items-center justify-center h-screen">
-    
-    <div class="bg-white p-8 rounded-lg shadow-lg w-full max-w-sm border-t-4 border-blue-600">
-        <div class="text-center mb-6">
-            <h2 class="text-2xl font-bold text-gray-800">Bolsa de Trabajo</h2>
-            <p class="text-sm text-gray-500">Comuna de Fighiera</p>
-        </div>
-        
-        @if ($errors->any())
-            <div class="bg-red-100 border-l-4 border-red-500 text-red-700 p-3 rounded mb-4 text-sm">
-                {{ $errors->first() }}
-            </div>
-        @endif
-
-        <form action="{{ route('login.post') }}" method="POST">
-            @csrf
-            <div class="mb-4">
-                <label class="block text-sm font-semibold text-gray-700 mb-1">Usuario</label>
-                <input type="text" name="name" required autofocus placeholder="Ej: admin"
-                       class="w-full border-gray-300 rounded-md shadow-sm focus:border-blue-500 focus:ring-blue-500">
-            </div>
-            <div class="mb-6">
-                <label class="block text-sm font-semibold text-gray-700 mb-1">Contraseña</label>
-                <input type="password" name="password" required placeholder="••••••••"
-                       class="w-full border-gray-300 rounded-md shadow-sm focus:border-blue-500 focus:ring-blue-500">
-            </div>
-            <button type="submit" 
-                    class="w-full bg-blue-600 text-white font-bold py-2 px-4 rounded hover:bg-blue-700 transition duration-200">
-                Ingresar al Sistema
-            </button>
-        </form>
-    </div>
-
-</body>
-</html>
+<!doctype html><html lang="es"><head><title>Ingresar · {{ config('municipio.institucion') }}</title>@include('partials.nexo')</head>
+<body class="access">
+<section><div class="brand"><i data-lucide="layers-3"></i>{{ config('municipio.institucion') }} <span>Empleo</span></div>
+<div><small>Oficina de empleo</small><h1>Talento local.<br><span>Oportunidades</span><br>que conectan.</h1></div>
+<svg viewBox="0 0 720 300" preserveAspectRatio="none" aria-hidden="true">
+@for($i=0;$i<30;$i++)
+<path d="M-20 {{ 70+$i*7 }} C270 {{ 350+$i*3 }} 420 {{ -150+$i*12 }} 760 {{ 90+$i*5 }}" stroke="#60e7cd" stroke-opacity=".5" fill="none"/>
+@endfor</svg></section>
+<div class="nx"><form class="editor" action="{{ route('login.post') }}" method="post">@csrf
+<p>{{ config('municipio.institucion') }}</p>
+<h1>Iniciar sesión</h1>
+@include('partials.flash-messages')
+<label>Usuario<input name="name" value="{{ old('name') }}" required autocomplete="username" autofocus></label>
+<label>Contraseña<input name="password" type="password" required autocomplete="current-password"></label>
+<button class="action">Ingresar <i data-lucide="arrow-right"></i></button>
+<a style="display:block;margin-top:20px" href="{{ route('portal.home') }}">← Volver al portal</a></form></div></body></html>

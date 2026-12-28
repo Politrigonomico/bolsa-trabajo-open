@@ -23,11 +23,12 @@ class AuthController extends Controller
         ]);
 
         // Intentamos loguear buscando por "name" (usuario)
-        if (Auth::attempt(['name' => $request->name, 'password' => $request->password])) {
+        if (Auth::attempt(['activo'=>true,'name' => $request->name, 'password' => $request->password])) {
             $request->session()->regenerate();
-
+            \Illuminate\Support\Facades\DB::table('auditoria')->insert(['accion'=>'login','user_id'=>Auth::id(),'fecha'=>now()]);
+            
             // Si tiene éxito, lo mandamos al index
-            return redirect()->intended('/');
+            return redirect()->intended(route('index'));
         }
 
         // Si falla, lo devolvemos con error
@@ -39,10 +40,14 @@ class AuthController extends Controller
     // Cerrar sesión
     public function logout(Request $request)
     {
+        if (Auth::check()) {
+            \Illuminate\Support\Facades\DB::table('auditoria')->insert(['accion'=>'logout','user_id'=>Auth::id(),'fecha'=>now()]);
+        }
         Auth::logout();
         $request->session()->invalidate();
         $request->session()->regenerateToken();
 
-        return redirect('/login');
+        return redirect()->route('login');
     }
 }
+

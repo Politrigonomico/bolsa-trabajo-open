@@ -3,6 +3,8 @@
 @section('title', 'Nuevo Postulante – Municipalidad')
 
 @section('content')
+@include('partials.localidades')
+@include('partials.camara')
 
 <div class="flex-1 max-w-6xl mx-auto px-4 py-8 rounded-lg shadow bg-white">
     <h1 class="text-3xl font-bold text-center mb-8 text-gray-800">Formulario Nuevo Postulante</h1>
@@ -27,15 +29,16 @@
         {{-- Foto del postulante --}}
         <div class="bg-gray-50 p-6 rounded-lg">
             <h3 class="text-lg font-semibold mb-4 text-gray-700">📷 Foto del Postulante</h3>
-            <div class="flex items-center space-x-6">
+            <div class="flex items-center flex-wrap gap-4">
                 <div class="w-32 h-32 border-2 border-dashed border-gray-300 rounded-full flex items-center justify-center bg-white overflow-hidden" id="preview-container">
                     <img id="photo-preview" class="w-full h-full object-cover hidden" />
                     <span id="photo-placeholder" class="text-gray-400 text-4xl">👤</span>
                 </div>
                 <div>
                     <label for="foto" class="block text-sm font-medium text-gray-700 mb-2">Subir foto (opcional)</label>
-                    <input type="file" name="foto" id="foto" accept="image/*" 
+                    <div class="foto-actions"><input type="file" name="foto" id="foto" accept="image/jpeg,image/png,image/gif" 
                            class="block w-full text-sm text-gray-500 file:mr-4 file:py-2 file:px-4 file:rounded-full file:border-0 file:text-sm file:font-semibold file:bg-blue-50 file:text-blue-700 hover:file:bg-blue-100">
+ <button type="button" data-camera><i data-lucide="camera"></i>Sacar foto</button></div>
                     <p class="text-xs text-gray-500 mt-1">JPG, PNG o GIF. Máximo 2MB.</p>
                 </div>
             </div>
@@ -152,14 +155,7 @@
                 {{-- Localidad en formulario NUEVO --}}
                 <div>
                     <label for="localidad" class="block font-medium mb-1 text-gray-700">Localidad</label>
-                    <select id="localidad" name="localidad" class="border border-gray-300 p-3 rounded-lg w-full focus:ring-2 focus:ring-blue-500 focus:border-transparent">
-                        <option value="" {{ old('localidad') ? '' : 'selected' }}>Seleccionar</option>
-                        @foreach($localidades as $loc)
-                            <option value="{{ $loc->nombre }}" {{ old('localidad') == $loc->nombre ? 'selected' : '' }}>
-                                {{ $loc->nombre }}
-                            </option>
-                        @endforeach
-                    </select>
+                    <input type="text" id="localidad" name="localidad" list="catalogo-localidades" class="w-full" maxlength="250" autocomplete="off" placeholder="Escribí localidad o CP" value="{{ old('localidad') }}">
                     @error('localidad')
                         <span class="text-red-600 text-sm">{{ $message }}</span>
                     @enderror
@@ -391,7 +387,7 @@
             </div>
         </div>
 
-        {{-- Botón de envío --}}
+        <label class="block font-semibold"><input type="checkbox" required name="consentimiento"> Confirmo que el titular autorizó el registro de sus datos y el envío del CV a empresas verificadas para búsquedas laborales.</label>
         <div class="bg-white p-6 rounded-lg border-2 border-blue-200">
             <div class="text-center">
                 <button type="submit" 

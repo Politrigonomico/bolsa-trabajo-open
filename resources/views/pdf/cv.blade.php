@@ -1,325 +1,61 @@
-<!DOCTYPE html>
-<html lang="es">
-<head>
-    <meta charset="utf-8"/>
-    <meta http-equiv="Content-Type" content="text/html; charset=utf-8"/>
-    <title>CV - {{ $postulante->nombre }} {{ $postulante->apellido }}</title>
-    <style>
-        @page { size: A4; margin: 5mm; }
-        html, body { margin:0; padding:0; font-family: "DejaVu Sans", "Helvetica", "Arial", sans-serif; color:#17202A; font-size:11pt; }
-        .wrap { width:100%; background:#fff; box-sizing:border-box; }
-
-        /* Layout */
-        .container {
-            display: table;
-            width: 100%;
-            border: 1px solid #e6eefc;
-            box-shadow: none;
-        }
-        .sidebar {
-            display: table-cell;
-            width: 85mm;
-            vertical-align: top;
-            background:  #349379db; /* oscuro */
-            color: #ffffff;
-            padding: 18px 14px;
-        }
-        .main {
-            display: table-cell;
-            vertical-align: top;
-            min-height: 297mm; /* A4 */
-            padding: 18px 22px;
-        }
-
-        /* Photo */
-        .photo {
-            width: 110px;
-            height: 110px;
-            border-radius: 50%;
-            overflow: hidden;
-            margin: 0 auto 12px auto;
-            border: 4px solid rgba(255,255,255,0.15);
-            background: rgba(255,255,255,0.03);
-        }
-        .photo img { width:100%; height:100%; object-fit:cover; display:block; }
-
-        /* Name & title in sidebar */
-        .side-name { text-align:center; font-size:16pt; font-weight:700; margin-bottom:4px; letter-spacing:0.6px; }
-        .side-role { text-align:center; font-size:10.5pt; opacity:0.95; margin-bottom:12px; }
-
-        /* Contact list */
-        .contact { font-size:10pt; line-height:1.45; margin-top:8px; }
-        .contact .item { margin-bottom:6px; display:block; }
-        .contact .label { font-weight:700; font-size:10pt; color: rgba(255,255,255,0.8); display:block; margin-bottom:2px; text-transform:uppercase; letter-spacing:0.6px; }
-
-        /* Sidebar sections */
-        .side-section { margin-top:14px; padding-top:10px; border-top:1px solid rgba(255,255,255,0.06); }
-        .side-section .title { font-size:10pt; color: rgba(255,255,255,0.9); font-weight:700; margin-bottom:8px; text-transform:uppercase; letter-spacing:0.6px; }
-
-        .badge { display:inline-block; padding:5px 8px; border-radius:12px; font-size:9pt; margin:3px 3px 3px 0; background:#e6f0ff; color:#0f172a; }
-
-        /* Main content */
-        .header-main {
-            display:flex;
-            justify-content:space-between;
-            align-items:flex-start;
-            margin-bottom:8px;
-        }
-        .name-main { font-size:18pt; font-weight:800; color:#0b3b8a; letter-spacing:0.4px; }
-        .role-main { font-size:11pt; color:#374151; margin-top:4px; }
-
-        .section { margin-top:14px; page-break-inside: avoid; }
-        .section-title {
-            font-size:10pt;
-            color:#0b3b8a;
-            font-weight:700;
-            margin-bottom:8px;
-            border-bottom:2px solid #e6f0ff;
-            padding-bottom:6px;
-            text-transform:uppercase;
-            letter-spacing:0.6px;
-        }
-
-        .text-block {
-            font-size:10pt;
-            color:#22303a;
-            line-height:1.5;
-        }
-
-        /* Education grid */
-        .edu-grid { width:100%; border-collapse:collapse; margin-top:6px; }
-        .edu-grid td { vertical-align:top; padding:8px; font-size:10pt; }
-        .edu-card { background:#f7fbff; border-left:4px solid #22a0ff; padding:8px; }
-
-        /* Skills as pills */
-        .skills { margin-top:6px; }
-        .skill { display:inline-block; padding:6px 10px; margin:4px 5px 4px 0; border-radius:14px; font-size:9.5pt; background:#f1f5f9; color:#0b3b8a; }
-
-        /* Small details */
-        .sidebar .muted { color: rgba(255,255,255,0.85); font-size:9.5pt; }
-        .main .muted { color: #64748b; font-size:9.5pt; }
-        .footer {
-            position: absolute;
-            bottom: 1mm;
-            left: 10mm;
-            right: 10mm;
-            text-align:center;
-            font-size:8.5pt;
-            color:#6b7280;
-        }
-
-        /* Dompdf-friendly: avoid complicated flexin inside table cell - kept simple */
-    </style>
-</head>
-<body>
-    <div class="wrap">
-        <div class="container">
-            <!-- SIDEBAR -->
-            <div class="sidebar">
-                @php
-                    // preparar imagen embebida para DOMPDF (base64). Compatible con jpeg/png/gif.
-                    $fotoDataUri = null;
-                    if(!empty($postulante->foto)) {
-                        $fotoPath = \Illuminate\Support\Facades\Storage::disk('private')->path('fotos/' . $postulante->foto);
-                        if(file_exists($fotoPath)) {
-                            $finfo = finfo_open(FILEINFO_MIME_TYPE);
-                            $mime = finfo_file($finfo, $fotoPath);
-                            finfo_close($finfo);
-                            $data = base64_encode(file_get_contents($fotoPath));
-                            $fotoDataUri = 'data:' . $mime . ';base64,' . $data;
-                        }
-                    }
-                @endphp
-
-                <div class="photo">
-                    @if($fotoDataUri)
-                        <img src="{{ $fotoDataUri }}" alt="Foto {{ $postulante->nombre }}">
-                    @else
-                        <div style="width:100%;height:100%;display:flex;align-items:center;justify-content:center;color:rgba(255,255,255,0.8);font-size:34px;">👤</div>
-                    @endif
-                </div>
-
-                <div class="side-name">{{ strtoupper($postulante->nombre) }} {{ strtoupper($postulante->apellido) }}</div>
-                <div class="side-role">{{ $postulante->rubro ? $postulante->rubro->rubro : ($postulante->profesion ?? 'Profesional') }}</div>
-
-                <div class="contact">
-                    <div class="item">
-                        <div class="label">Email</div>
-                        <div>{{ $postulante->email ?? '—' }}</div>
-                    </div>
-                    <div class="item">
-                        <div class="label">Teléfono</div>
-                        <div>{{ $postulante->telefono ?? '—' }}</div>
-                    </div>
-                    <div class="item">
-                        <div class="label">Domicilio</div>
-                        <div>{{ $postulante->domicilio ?? '—' }} @if($postulante->localidad), {{ $postulante->localidad }} @endif</div>
-                    </div>
-                    <div class="item">
-                        <div class="label">DNI</div>
-                        <div>{{ $postulante->dni ? number_format($postulante->dni,0,',','.') : '—' }}</div>
-                    </div>
-                    <div class="item">
-                        <div class="label">Fecha Nac.</div>
-                        <div>
-                            @if($postulante->fecha_nacimiento)
-                                {{ \Carbon\Carbon::parse($postulante->fecha_nacimiento)->format('d/m/Y') }}
-                                ({{ \Carbon\Carbon::parse($postulante->fecha_nacimiento)->age }} años)
-                            @else
-                                —
-                            @endif
-                        </div>
-                    </div>
-                </div>
-
-                <div class="side-section">
-                    <div class="title">Estado</div>
-                    <div class="muted">{{ $postulante->estado_civil ?? 'No especificado' }} · {{ $postulante->sexo ?? '—' }}</div>
-                </div>
-
-                @if(($postulante->rubros && $postulante->rubros->count()) || $postulante->rubro)
-                <div class="side-section">
-                    <div class="title">Áreas</div>
-                    @if($postulante->rubro)
-                        <span class="badge">{{ $postulante->rubro->rubro }} (Principal)</span>
-                    @endif
-                    @if($postulante->rubros)
-                        @foreach($postulante->rubros as $r)
-                            @if(!$postulante->rubro || $r->id != $postulante->rubro_id)
-                                <span class="badge">{{ $r->rubro }}</span>
-                            @endif
-                        @endforeach
-                    @endif
-                </div>
-                @endif
-
-                <div class="side-section">
-                    <div class="title">Carnets / Certif.</div>
-                    @if($postulante->carnets && $postulante->carnets->count() > 0)
-                        <div style="display:flex; flex-wrap:wrap; gap:4px;">
-                            @foreach($postulante->carnets as $c)
-                                <span style="background:rgba(255,255,255,0.12); color:#fff; padding:3px 8px; border-radius:8px; font-size:8.5pt; font-weight:700;">
-                                    {{ $c->tipo_carnet ?? $c->carnetTipo }}
-                                </span>
-                            @endforeach
-                        </div>
-                    @else
-                        <div class="muted">No cargados</div>
-                    @endif
-                </div>
-
-                <div class="side-section">
-                    <div class="title">Competencias</div>
-                    <div>
-                        @if($postulante->certificado_check) <span class="skill">Manipulación</span> @endif
-                        @if($postulante->movilidad_propia) <span class="skill">Movilidad propia</span> @endif
-                        @if($postulante->carnet_check) <span class="skill">Conductor</span> @endif
-                        @if(empty($postulante->certificado_check) && empty($postulante->movilidad_propia) && empty($postulante->carnet_check))
-                            <div class="muted">No especificadas</div>
-                        @endif
-                    </div>
-                </div>
-
-            </div>
-
-            <!-- MAIN -->
-            <div class="main">
-                <div class="header-main">
-                    <div style="text-align:right;">
-                        <div class="muted" style="font-size:9pt;">CV generado: {{ date('d/m/Y') }}</div>
-                    </div>
-                </div>
-
-                {{-- Resumen / Objetivo --}}
-                @if($postulante->descripcion || $postulante->perfil)
-                <div class="section">
-                    <div class="section-title">Perfil profesional</div>
-                    <div class="text-block">
-                        {{ $postulante->descripcion ?? $postulante->perfil ?? '—' }}
-                    </div>
-                </div>
-                @endif
-
-                {{-- Formación --}}
-                <div class="section">
-                    <div class="section-title">Formación académica</div>
-
-                    @php
-                        $tieneEstudios = $postulante->estudios_primaria || $postulante->cursando_primaria ||
-                                         $postulante->estudios_secundaria || $postulante->cursando_secundaria ||
-                                         $postulante->estudios_terciario || $postulante->cursando_terciario ||
-                                         $postulante->estudios_universidad || $postulante->cursando_universidad;
-                    @endphp
-
-                    @if($tieneEstudios)
-                        <table class="edu-grid">
-                            <tr>
-                                @if($postulante->estudios_universidad || $postulante->cursando_universidad)
-                                    <td style="width:33%;">
-                                        <div class="edu-card">
-                                            <strong>Universidad</strong><br>
-                                            <span class="muted">{{ $postulante->cursando_universidad ? 'En curso' : 'Completado' }}</span>
-                                        </div>
-                                    </td>
-                                @endif
-
-                                @if($postulante->estudios_terciario || $postulante->cursando_terciario)
-                                    <td style="width:33%;">
-                                        <div class="edu-card">
-                                            <strong>Terciario</strong><br>
-                                            <span class="muted">{{ $postulante->cursando_terciario ? 'En curso' : 'Completado' }}</span>
-                                        </div>
-                                    </td>
-                                @endif
-
-                                @if($postulante->estudios_secundaria || $postulante->cursando_secundaria)
-                                    <td style="width:33%;">
-                                        <div class="edu-card">
-                                            <strong>Secundaria</strong><br>
-                                            <span class="muted">{{ $postulante->cursando_secundaria ? 'En curso' : 'Completado' }}</span>
-                                        </div>
-                                    </td>
-                                @endif
-                            </tr>
-                            <tr>
-                                @if($postulante->estudios_primaria || $postulante->cursando_primaria)
-                                    <td colspan="3" style="padding-top:8px;">
-                                        <div class="edu-card">
-                                            <strong>Primaria</strong><br>
-                                            <span class="muted">{{ $postulante->cursando_primaria ? 'En curso' : 'Completado' }}</span>
-                                        </div>
-                                    </td>
-                                @endif
-                            </tr>
-                        </table>
-                    @else
-                        <div class="muted">No especificado</div>
-                    @endif
-
-                    @if($postulante->estudios_cursados)
-                        <div style="margin-top:8px;" class="text-block">
-                            {{ $postulante->estudios_cursados }}
-                        </div>
-                    @endif
-                </div>
-
-                {{-- Experiencia --}}
-                <div class="section">
-                    <div class="section-title">Experiencia laboral</div>
-                    @if($postulante->experiencia_laboral)
-                        <div class="text-block">
-                            {!! nl2br(e($postulante->experiencia_laboral)) !!}
-                        </div>
-                    @else
-                        <div class="muted">No cargada</div>
-                    @endif
-                </div>
-                </div>
-
-            </div>
-        </div>
-
-        <div class="footer">CV generado por Sistema de Gestión de Postulantes - Oficina De Empleo Fighiera | {{ date('d/m/Y') }}</div>
-    </div>
-</body>
-</html>
+<!doctype html>
+<html lang="es"><head><meta charset="utf-8">
+<title>Currículum · {{ $postulante->nombre }} {{ $postulante->apellido }}</title>
+<style>
+@page{margin:19mm 20mm 21mm}
+body{margin:0;color:#212121;font:10.5pt/1.52 "DejaVu Sans";word-wrap:break-word}
+header{border-top:2pt solid #222;padding-top:14pt;border-bottom:.7pt solid #666;padding-bottom:15pt}
+h1{font-size:25pt;line-height:1.18;letter-spacing:-.8pt;margin:0 0 6pt}
+.role{font-size:13.5pt;color:#444}
+.contact{margin-top:13pt;font-size:9pt;color:#333}
+h2{letter-spacing:1.7pt;text-transform:uppercase;font-size:9pt;color:#333;border-bottom:.5pt solid #bbb;padding-bottom:5pt;margin:21pt 0 9pt;page-break-after:avoid}
+p{margin:0 0 6pt}
+footer{position:fixed;bottom:-11mm;left:0;right:0;font-size:7.5pt;letter-spacing:.4pt;color:#666;border-top:.5pt solid #bbb;padding-top:5pt}
+footer span{float:right}
+.page:after{content:counter(page)}
+img{float:right;width:68pt;height:68pt;margin-left:12pt}
+</style></head><body>
+@php
+$p=$postulante;
+$photo=null;
+if($p->foto && Storage::disk('private')->exists('fotos/'.$p->foto)){
+    $path=Storage::disk('private')->path('fotos/'.$p->foto);
+    $size=@getimagesize($path);
+    if($size && $size[0]*$size[1]<=12000000 && ($src=@imagecreatefromstring(file_get_contents($path)))){
+        $edge=min($size[0],$size[1]);
+        $thumb=imagecreatetruecolor(320,320);
+        imagefill($thumb,0,0,imagecolorallocate($thumb,255,255,255));
+        imagecopyresampled($thumb,$src,0,0,intdiv($size[0]-$edge,2),intdiv($size[1]-$edge,2),320,320,$edge,$edge);
+        ob_start();
+        imagejpeg($thumb,null,88);
+        $photo=base64_encode(ob_get_clean());
+    }
+}
+$contact=implode('   ·   ',array_filter([$p->localidad,$p->telefono,$p->email]));
+$level=$p->nivelEducativoMasAlto();
+$other=$p->todasLasProfesiones()->skip(1);
+$skills=array_filter([$p->movilidad_propia?'Movilidad propia':null,$p->certificado_check?'Certificado de manipulación de alimentos':null,
+$p->carnets->count()?'Licencias de conducir · '.$p->carnets->pluck('carnetTipo')->join(', '):($p->carnet_check?'Licencia de conducir':null)]);
+@endphp
+<footer><span class="page">Pág. </span>Oficina de Empleo · {{ config('municipio.institucion') }}</footer>
+<header>
+@if($photo)<img src="data:image/jpeg;base64,{{ $photo }}">@endif
+<div style="{{ $photo?'margin-right:86pt;min-height:68pt':'' }}">
+<h1>{{ $p->nombre }} {{ $p->apellido }}</h1><div class="role">{{ $p->rubro?->rubro }}</div>
+</div>
+@if($contact)<div class="contact">{{ $contact }}</div>@endif
+</header>
+@if($p->experiencia_laboral)
+<h2>Experiencia laboral</h2>
+@foreach(preg_split('/\R/u',$p->experiencia_laboral) as $line)
+<p>{{ $line }}</p>
+@endforeach
+@endif
+@if($level || $p->estudios_cursados)
+<h2>Formación académica</h2>
+@if($level)<p><b>{{ $level }}</b> · {{ $p->{'cursando_'.strtolower($level)}?'En curso':'Nivel completo' }}</p>@endif
+@if($p->estudios_cursados)<p>{!! nl2br(e($p->estudios_cursados)) !!}</p>@endif
+@endif
+@if($other->count())<h2>Otras áreas de trabajo</h2><p>{{ $other->join(' · ') }}</p>@endif
+@if($skills)<h2>Información complementaria</h2>@foreach($skills as $item)<p>{{ $item }}</p>@endforeach @endif
+</body></html>

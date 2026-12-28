@@ -58,6 +58,12 @@
     </form>
 
     {{-- Tabla --}}
+    <form class="flex flex-wrap gap-3 items-center mb-4">
+        <input type="search" name="q" value="{{ request('q') }}" placeholder="Localidad, provincia o CP" aria-label="Buscar localidad">
+        <button class="bg-blue-600 px-4 py-2 text-white">Buscar</button>
+        <a href="{{ route('configuracion.localidades.index') }}">Limpiar</a>
+        <span>{{ $localidades->total() }} resultados</span>
+    </form>
     <table class="w-full border-collapse text-sm">
         <thead class="bg-gray-100">
             <tr>
@@ -137,7 +143,7 @@
                 </tr>
             @endforelse
         </tbody>
-    </table>
+    </table><div class="mt-4">{{ $localidades->links() }}</div>
 </div>
 
 <script>

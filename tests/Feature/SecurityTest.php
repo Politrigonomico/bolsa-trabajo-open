@@ -20,35 +20,35 @@ class SecurityTest extends TestCase
 
     public function test_anonymous_visitors_cannot_access_personal_data(): void
     {
-        foreach (['/postulantes', '/configuracion', '/configuracion/exportar/postulantes', '/configuracion/exportar/empresas', '/postulantes/1/cv', '/postulantes/1/cv/descargar'] as $path) {
-            $this->get($path)->assertRedirect('/login');
+        foreach (['/admin/postulantes', '/admin/configuracion', '/admin/configuracion/exportar/postulantes', '/admin/configuracion/exportar/empresas', '/admin/postulantes/1/cv', '/admin/postulantes/1/cv/descargar'] as $path) {
+            $this->get($path)->assertRedirect('/admin/login');
         }
     }
 
     public function test_login_is_limited_per_account_and_expires(): void
     {
         for ($i = 0; $i < 5; $i++) {
-            $this->post('/login', ['name' => 'synthetic', 'password' => 'incorrect'])->assertSessionHasErrors('name');
+            $this->post('/admin/login', ['name' => 'synthetic', 'password' => 'incorrect'])->assertSessionHasErrors('name');
         }
-        $this->post('/login', ['name' => 'SYNTHETIC', 'password' => 'incorrect'])->assertStatus(429);
+        $this->post('/admin/login', ['name' => 'SYNTHETIC', 'password' => 'incorrect'])->assertStatus(429);
         $this->travel(61)->seconds();
-        $this->post('/login', ['name' => 'synthetic', 'password' => 'incorrect'])->assertStatus(302);
+        $this->post('/admin/login', ['name' => 'synthetic', 'password' => 'incorrect'])->assertStatus(302);
     }
 
     public function test_distributed_accounts_are_limited_per_ip(): void
     {
         for ($i = 0; $i < 30; $i++) {
-            $this->post('/login', ['name' => 'synthetic'.$i, 'password' => 'incorrect'])->assertStatus(302);
+            $this->post('/admin/login', ['name' => 'synthetic'.$i, 'password' => 'incorrect'])->assertStatus(302);
         }
-        $this->post('/login', ['name' => 'another', 'password' => 'incorrect'])->assertStatus(429);
+        $this->post('/admin/login', ['name' => 'another', 'password' => 'incorrect'])->assertStatus(429);
     }
 
     public function test_login_and_logout(): void
     {
         $user = User::factory()->create(['name' => 'synthetic', 'password' => bcrypt('test-password')]);
-        $this->post('/login', ['name' => 'synthetic', 'password' => 'test-password'])->assertRedirect('/');
+        $this->post('/admin/login', ['name' => 'synthetic', 'password' => 'test-password'])->assertRedirect('/admin');
         $this->assertAuthenticatedAs($user);
-        $this->post('/logout')->assertRedirect('/login');
+        $this->post('/admin/logout')->assertRedirect('/admin/login');
         $this->assertGuest();
     }
 
@@ -70,14 +70,14 @@ class SecurityTest extends TestCase
             'telefono' => '123', 'email' => 'synthetic@example.test', 'domicilio' => 'Test',
             'localidad' => 'Test', 'fecha_nacimiento' => '2000-01-01', 'rubro_id' => $rubro->id,
         ]);
-        $this->actingAs(User::factory()->create());
-        $response = $this->get('/postulantes/'.$postulante->id.'/cv/descargar');
+        $this->actingAs(User::factory()->create(['rol'=>'operador','activo'=>true]));
+        $response = $this->get('/admin/postulantes/'.$postulante->id.'/cv/descargar');
         $response->assertOk()->assertDownload('CV_Synthetic_Test.pdf');
         $this->assertStringContainsString('no-store', $response->headers->get('Cache-Control'));
         $postulante->refresh();
         $this->assertStringStartsWith('%PDF-', Storage::disk('private')->get('cvs/'.$postulante->cv_pdf));
         Storage::disk('public')->assertMissing('cvs/'.$postulante->cv_pdf);
-        $this->get('/postulantes/'.$postulante->id.'/cv')->assertOk();
+        $this->get('/admin/postulantes/'.$postulante->id.'/cv')->assertOk();
     }
 
     public function test_document_migration_verifies_content_before_removing_public_copies(): void
@@ -106,14 +106,14 @@ class SecurityTest extends TestCase
     {
         // Laravel omite CSRF en testing; simular un request web real sin tocar la base productiva.
         $this->app['env'] = 'local';
-        $this->post('/login', ['name' => 'synthetic', 'password' => 'incorrect'])->assertStatus(419);
+        $this->post('/admin/login', ['name' => 'synthetic', 'password' => 'incorrect'])->assertStatus(419);
     }
 
     public function test_exported_company_text_cannot_start_a_spreadsheet_formula(): void
     {
         \App\Models\Empresa::create(['razon_social' => '=1+1', 'cuit' => '20123456789', 'rubro_empresa' => 'Synthetic']);
-        $this->actingAs(User::factory()->create());
-        $response = $this->get('/configuracion/exportar/empresas');
+        $this->actingAs(User::factory()->create(['rol'=>'admin','activo'=>true]));
+        $response = $this->get('/admin/configuracion/exportar/empresas');
         $response->assertOk();
         $this->assertStringContainsString("'=1+1", $response->streamedContent());
         $this->assertStringContainsString('no-store', $response->headers->get('Cache-Control'));

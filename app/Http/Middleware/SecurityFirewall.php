@@ -4,8 +4,8 @@ namespace App\Http\Middleware;
 
 use Closure;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Log;
 use Symfony\Component\HttpFoundation\Response;
+use Illuminate\Support\Facades\Log;
 
 class SecurityFirewall
 {
@@ -18,7 +18,7 @@ class SecurityFirewall
         '/(\/\*.*?\*\/|;\s*--|;\s*#)/i', // Comentarios SQL específicos
         '/[\'\"]\s*(or|and)\s*[\'\"]?\d+[\'\"]?\s*=\s*[\'\"]?\d+/i', // Inyecciones lógicas clásicas (ej: ' OR 1=1)
         '/\b(exec|execute|xp_cmdshell)\b/i',
-
+        
         // Cross-Site Scripting (XSS) / Inyección HTML
         '/<script\b[^>]*>(.*?)<\/script>/is',
         '/src\s*=\s*[\'"]?javascript:/i',

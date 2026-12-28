@@ -2,10 +2,6 @@
 
 namespace App\Providers;
 
-use Carbon\Carbon;
-use Illuminate\Cache\RateLimiting\Limit;
-use Illuminate\Http\Request;
-use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\ServiceProvider;
 
 class AppServiceProvider extends ServiceProvider
@@ -23,17 +19,22 @@ class AppServiceProvider extends ServiceProvider
      */
     public function boot(): void
     {
-        RateLimiter::for('login', function (Request $request) {
+        $path = storage_path('app/private/marca.json');
+        if (is_file($path)) {
+            $marca = json_decode(file_get_contents($path), true);
+            config(['municipio.institucion'=>$marca['institucion'],'municipio.color'=>$marca['color']]);
+        }
+        \Illuminate\Support\Facades\RateLimiter::for('login', function (\Illuminate\Http\Request $request) {
             $account = hash('sha256', mb_strtolower(trim((string) $request->input('name'))));
-
             return [
-                Limit::perMinute(30)->by('login-ip:'.$request->ip()),
-                Limit::perMinute(5)->by('login-account:'.$account.':'.$request->ip()),
+                \Illuminate\Cache\RateLimiting\Limit::perMinute(30)->by('login-ip:'.$request->ip()),
+                \Illuminate\Cache\RateLimiting\Limit::perMinute(5)->by('login-account:'.$account.':'.$request->ip()),
             ];
         });
         config(['dompdf.options.enable_remote' => false, 'dompdf.options.enable_php' => false,
             'dompdf.options.enable_javascript' => false]);
-        Carbon::setLocale('es');
+        \Carbon\Carbon::setLocale('es');
         setlocale(LC_TIME, 'es_ES.UTF8', 'es_ES', 'spanish');
     }
 }
+

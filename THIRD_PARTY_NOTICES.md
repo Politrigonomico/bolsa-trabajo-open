@@ -1,3 +1,145 @@
 # Componentes de terceros
 
-Las dependencias externas conservan sus propias licencias. Consultar los manifiestos y archivos de bloqueo del proyecto. El aviso MIT del código propio no modifica los derechos de terceros.
+Las dependencias se distribuyen bajo las licencias indicadas por sus autores. Consulte los archivos de licencia de cada paquete instalado.
+
+## Código incluido
+
+Lucide está incluido en `public/lucide.min.js`. Su aviso ISC se encuentra en `public/LUCIDE-LICENSE`.
+
+## Dependencias declaradas de PHP
+
+- `barryvdh/laravel-dompdf` · MIT
+- `brick/math` · MIT
+- `carbonphp/carbon-doctrine-types` · MIT
+- `dflydev/dot-access-data` · MIT
+- `doctrine/inflector` · MIT
+- `doctrine/lexer` · MIT
+- `dompdf/dompdf` · LGPL-2.1
+- `dompdf/php-font-lib` · LGPL-2.1-or-later
+- `dompdf/php-svg-lib` · LGPL-3.0-or-later
+- `dragonmantank/cron-expression` · MIT
+- `egulias/email-validator` · MIT
+- `fruitcake/php-cors` · MIT
+- `graham-campbell/result-type` · MIT
+- `guzzlehttp/guzzle` · MIT
+- `guzzlehttp/promises` · MIT
+- `guzzlehttp/psr7` · MIT
+- `guzzlehttp/uri-template` · MIT
+- `laravel/framework` · MIT
+- `laravel/prompts` · MIT
+- `laravel/serializable-closure` · MIT
+- `laravel/tinker` · MIT
+- `league/commonmark` · BSD-3-Clause
+- `league/config` · BSD-3-Clause
+- `league/flysystem` · MIT
+- `league/flysystem-local` · MIT
+- `league/mime-type-detection` · MIT
+- `league/uri` · MIT
+- `league/uri-interfaces` · MIT
+- `masterminds/html5` · MIT
+- `monolog/monolog` · MIT
+- `nesbot/carbon` · MIT
+- `nette/schema` · BSD-3-Clause, GPL-2.0-only, GPL-3.0-only
+- `nette/utils` · BSD-3-Clause, GPL-2.0-only, GPL-3.0-only
+- `nikic/php-parser` · BSD-3-Clause
+- `nunomaduro/termwind` · MIT
+- `phpoption/phpoption` · Apache-2.0
+- `psr/clock` · MIT
+- `psr/container` · MIT
+- `psr/event-dispatcher` · MIT
+- `psr/http-client` · MIT
+- `psr/http-factory` · MIT
+- `psr/http-message` · MIT
+- `psr/log` · MIT
+- `psr/simple-cache` · MIT
+- `psy/psysh` · MIT
+- `ralouphie/getallheaders` · MIT
+- `ramsey/collection` · MIT
+- `ramsey/uuid` · MIT
+- `sabberworm/php-css-parser` · MIT
+- `symfony/clock` · MIT
+- `symfony/console` · MIT
+- `symfony/css-selector` · MIT
+- `symfony/deprecation-contracts` · MIT
+- `symfony/error-handler` · MIT
+- `symfony/event-dispatcher` · MIT
+- `symfony/event-dispatcher-contracts` · MIT
+- `symfony/finder` · MIT
+- `symfony/http-foundation` · MIT
+- `symfony/http-kernel` · MIT
+- `symfony/mailer` · MIT
+- `symfony/mime` · MIT
+- `symfony/polyfill-ctype` · MIT
+- `symfony/polyfill-intl-grapheme` · MIT
+- `symfony/polyfill-intl-idn` · MIT
+- `symfony/polyfill-intl-normalizer` · MIT
+- `symfony/polyfill-mbstring` · MIT
+- `symfony/polyfill-php80` · MIT
+- `symfony/polyfill-php83` · MIT
+- `symfony/polyfill-php84` · MIT
+- `symfony/polyfill-php85` · MIT
+- `symfony/polyfill-time` · MIT
+- `symfony/polyfill-uuid` · MIT
+- `symfony/process` · MIT
+- `symfony/routing` · MIT
+- `symfony/service-contracts` · MIT
+- `symfony/string` · MIT
+- `symfony/translation` · MIT
+- `symfony/translation-contracts` · MIT
+- `symfony/uid` · MIT
+- `symfony/var-dumper` · MIT
+- `tijsverkoyen/css-to-inline-styles` · BSD-3-Clause
+- `vlucas/phpdotenv` · BSD-3-Clause
+- `voku/portable-ascii` · MIT
+- `barryvdh/laravel-ide-helper` · MIT
+- `barryvdh/reflection-docblock` · MIT
+- `composer/class-map-generator` · MIT
+- `composer/pcre` · MIT
+- `fakerphp/faker` · MIT
+- `filp/whoops` · MIT
+- `hamcrest/hamcrest-php` · BSD-3-Clause
+- `laravel/pail` · MIT
+- `laravel/pint` · MIT
+- `laravel/sail` · MIT
+- `mockery/mockery` · BSD-3-Clause
+- `myclabs/deep-copy` · MIT
+- `nunomaduro/collision` · MIT
+- `phar-io/manifest` · BSD-3-Clause
+- `phar-io/version` · BSD-3-Clause
+- `phpunit/php-code-coverage` · BSD-3-Clause
+- `phpunit/php-file-iterator` · BSD-3-Clause
+- `phpunit/php-invoker` · BSD-3-Clause
+- `phpunit/php-text-template` · BSD-3-Clause
+- `phpunit/php-timer` · BSD-3-Clause
+- `phpunit/phpunit` · BSD-3-Clause
+- `sebastian/cli-parser` · BSD-3-Clause
+- `sebastian/code-unit` · BSD-3-Clause
+- `sebastian/code-unit-reverse-lookup` · BSD-3-Clause
+- `sebastian/comparator` · BSD-3-Clause
+- `sebastian/complexity` · BSD-3-Clause
+- `sebastian/diff` · BSD-3-Clause
+- `sebastian/environment` · BSD-3-Clause
+- `sebastian/exporter` · BSD-3-Clause
+- `sebastian/global-state` · BSD-3-Clause
+- `sebastian/lines-of-code` · BSD-3-Clause
+- `sebastian/object-enumerator` · BSD-3-Clause
+- `sebastian/object-reflector` · BSD-3-Clause
+- `sebastian/recursion-context` · BSD-3-Clause
+- `sebastian/type` · BSD-3-Clause
+- `sebastian/version` · BSD-3-Clause
+- `staabm/side-effects-detector` · MIT
+- `symfony/yaml` · MIT
+- `theseer/tokenizer` · BSD-3-Clause
+
+## Dependencias directas de JavaScript
+
+- `@fontsource-variable/manrope` · OFL-1.1
+- `@tailwindcss/cli` · MIT
+- `@tailwindcss/vite` · MIT
+- `axios` · MIT
+- `concurrently` · MIT
+- `laravel-vite-plugin` · MIT
+- `lucide` · ISC
+- `playwright` · Apache-2.0
+- `tailwindcss` · MIT
+- `vite` · MIT
